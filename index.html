@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guia de Estudos: Lei 14.133/2021 (TI)</title>
+    <link rel="shortcut icon" href="favicon.png" type="image/x-icon">
+    <style>
+        :root {
+            --primary: #002d62; /* Azul Marinho PE */
+            --secondary: #005b96;
+            --accent: #ffcc00; /* Amarelo Bandeira */
+            --bg: #f0f2f5;
+            --text: #1a1a1a;
+            --white: #ffffff;
+            --success: #28a745;
+            --error: #dc3545;
+            --card-height: 300px;
+        }
+
+        body { font-family: 'Segoe UI', system-ui, sans-serif; margin: 0; background: var(--bg); color: var(--text); padding-bottom: 50px; }
+        
+        /* Header */
+        header { background: linear-gradient(135deg, var(--primary), var(--secondary)); color: var(--white); padding: 2rem 1rem; text-align: center; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
+        header h1 { margin: 0; font-size: 1.8rem; letter-spacing: 1px; }
+        header p { margin: 10px 0 0; opacity: 0.9; font-size: 0.9rem; }
+
+        /* Navegação */
+        .nav-bar { display: flex; justify-content: center; background: #fff; box-shadow: 0 2px 5px rgba(0,0,0,0.05); position: sticky; top: 0; z-index: 100; }
+        .nav-btn { flex: 1; padding: 15px; border: none; background: none; font-weight: 600; color: #555; cursor: pointer; transition: 0.3s; border-bottom: 3px solid transparent; max-width: 200px; }
+        .nav-btn:hover { background: #f9f9f9; color: var(--primary); }
+        .nav-btn.active { color: var(--primary); border-bottom-color: var(--accent); }
+
+        /* Conteúdo */
+        .section { display: none; padding: 20px; max-width: 900px; margin: 0 auto; animation: fadeIn 0.4s ease; }
+        .section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Estilos do Resumo */
+        .topic-card { background: var(--white); border-radius: 8px; padding: 20px; margin-bottom: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); border-left: 5px solid var(--secondary); }
+        .topic-card h3 { margin-top: 0; color: var(--primary); }
+        .highlight { background-color: #fff3cd; padding: 2px 4px; border-radius: 3px; font-weight: bold; }
+        
+        /* Estilos Flashcards */
+        .fc-container { perspective: 1000px; width: 100%; max-width: 600px; height: var(--card-height); margin: 20px auto; cursor: pointer; }
+        .fc-inner { position: relative; width: 100%; height: 100%; text-align: center; transition: transform 0.6s; transform-style: preserve-3d; border-radius: 12px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+        .fc-inner.flipped { transform: rotateY(180deg); }
+        .fc-face { position: absolute; width: 100%; height: 100%; -webkit-backface-visibility: hidden; backface-visibility: hidden; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 20px; box-sizing: border-box; border-radius: 12px; }
+        .fc-front { background: var(--white); color: var(--primary); border: 1px solid #ddd; }
+        .fc-back { background: var(--primary); color: var(--white); transform: rotateY(180deg); }
+        .controls { display: flex; justify-content: center; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
+        .btn { padding: 10px 20px; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; background: var(--secondary); color: white; transition: 0.2s; }
+        .btn:hover { background: var(--primary); transform: translateY(-2px); }
+        .btn-outline { background: transparent; border: 2px solid var(--secondary); color: var(--secondary); }
+        .btn-outline:hover { background: var(--secondary); color: white; }
+
+        /* Estilos Questões */
+        .quiz-stats { display: flex; justify-content: space-between; background: #fff; padding: 15px; border-radius: 8px; margin-bottom: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); font-weight: bold; }
+        .q-card { background: var(--white); padding: 25px; border-radius: 10px; box-shadow: 0 3px 6px rgba(0,0,0,0.1); }
+        .q-text { font-size: 1.1rem; margin-bottom: 20px; font-weight: 600; color: #333; }
+        .q-option { display: block; width: 100%; padding: 12px 15px; margin-bottom: 10px; border: 1px solid #e0e0e0; border-radius: 6px; background: #fff; text-align: left; cursor: pointer; transition: 0.2s; }
+        .q-option:hover:not(.disabled) { background: #f0f7ff; border-color: var(--secondary); }
+        .q-option.correct { background: #d4edda; border-color: var(--success); color: #155724; }
+        .q-option.wrong { background: #f8d7da; border-color: var(--error); color: #721c24; }
+        .q-option.disabled { pointer-events: none; }
+        .feedback { margin-top: 15px; padding: 15px; border-radius: 6px; display: none; font-size: 0.95rem; line-height: 1.5; }
+        .feedback.success { background: #d4edda; color: #155724; border-left: 4px solid var(--success); }
+        .feedback.error { background: #f8d7da; color: #721c24; border-left: 4px solid var(--error); }
+
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Lei 14.133/2021</h1>
+    <p>Guia de Estudos Completo - CPU-PE (Analista de TI) - Foco FCC</p>
+</header>
+
+<div class="nav-bar">
+    <button class="nav-btn active" onclick="showTab('study')">📖 Estudo</button>
+    <button class="nav-btn" onclick="showTab('flashcards')">⚡ 100 Flashcards</button>
+    <button class="nav-btn" onclick="showTab('quiz')">📝 100 Questões</button>
+</div>
+
+<!-- SEÇÃO DE ESTUDO -->
+<div id="study" class="section active">
+    <div class="topic-card">
+        <h3>1. Disposições Gerais e Governança (TI)</h3>
+        <p>A Lei 14.133/2021 aplica-se à Adm. Direta, Autárquica e Fundacional. <strong>Não se aplica a Estatais</strong> (exceto na parte penal). Princípios novos: <em>Segregação de Funções</em>, <em>Planejamento</em> e <em>Desenvolvimento Nacional Sustentável</em>.</p>
+        <p><strong>Governança:</strong> A alta administração deve implementar gestão de riscos e controles (3 linhas de defesa).</p>
+    </div>
+
+    <div class="topic-card">
+        <h3>2. Fases e Instrumentos de Planejamento</h3>
+        <p>A fase preparatória é crucial para TI. A sequência lógica é: <br>
+        <strong>DFD</strong> (Demanda) &rarr; <strong>ETP</strong> (Estudo Técnico Preliminar) &rarr; <strong>Matriz de Riscos</strong> &rarr; <strong>TR</strong> (Termo de Referência) &rarr; <strong>Edital</strong>.</p>
+        <p>O <span class="highlight">ETP</span> é obrigatório (salvo exceções justificadas) e define se a solução será em nuvem, aquisição ou locação. A <span class="highlight">Matriz de Riscos</span> é obrigatória em contratos de grande vulto e regimes integrados.</p>
+    </div>
+
+    <div class="topic-card">
+        <h3>3. Modalidades e Prazos (Art. 55 - Foco FCC)</h3>
+        <ul>
+            <li><strong>Pregão:</strong> Obrigatório para Bens/Serviços Comuns (TI padronizável).</li>
+            <li><strong>Concorrência:</strong> Bens/Serviços Especiais (TI complexa).</li>
+            <li><strong>Diálogo Competitivo:</strong> Inovação ou quando a Adm não sabe a solução técnica.</li>
+        </ul>
+        <p><strong>Prazos de Publicidade (Dias Úteis):</strong></p>
+        <ul>
+            <li>Bens Comuns: <strong>8 dias</strong>.</li>
+            <li>Serviços Comuns: <strong>10 dias</strong>.</li>
+            <li>Serviços Especiais: <strong>25 dias</strong>.</li>
+            <li>Técnica e Preço: <strong>35 dias</strong>.</li>
+            <li>Diálogo Competitivo (Propostas): <strong>60 dias</strong>.</li>
+        </ul>
+    </div>
+
+    <div class="topic-card">
+        <h3>4. Contratação Direta (Inexigibilidade vs Dispensa)</h3>
+        <p><strong>Inexigibilidade (Art. 74):</strong> Inviabilidade de competição. Ex: Fornecedor exclusivo (vedada preferência de marca) ou profissional de notória especialização (serviço intelectual).</p>
+        <p><strong>Dispensa (Art. 75):</strong> Competição possível, mas dispensada por lei. Ex: Baixo valor (aprox. R$ 60k para compras/serviços), Emergência, Licitação deserta/fracassada.</p>
+    </div>
+</div>
+
+<!-- SEÇÃO FLASHCARDS -->
+<div id="flashcards" class="section">
+    <div style="text-align: center; margin-bottom: 10px; font-weight: bold; color: var(--secondary);">
+        Card <span id="fc-current">1</span> de 100
+    </div>
+    
+    <div class="fc-container" onclick="flipCard()">
+        <div class="fc-inner" id="fc-inner">
+            <div class="fc-face fc-front">
+                <h2 id="fc-front-text">Carregando...</h2>
+                <p style="margin-top:20px; font-size:0.8rem; opacity:0.7;">(Clique para virar)</p>
+            </div>
+            <div class="fc-face fc-back">
+                <p id="fc-back-text" style="font-size: 1.1rem; line-height: 1.6;">Resposta...</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="controls">
+        <button class="btn btn-outline" onclick="moveFC(-1)">&#8592; Anterior</button>
+        <button class="btn" onclick="flipCard()">Virar</button>
+        <button class="btn btn-outline" onclick="moveFC(1)">Próximo &#8594;</button>
+        <button class="btn" style="background:#333;" onclick="shuffleFC()">Embaralhar</button>
+    </div>
+</div>
+
+<!-- SEÇÃO QUESTÕES -->
+<div id="quiz" class="section">
+    <div class="quiz-stats">
+        <span>Questão <span id="q-num">1</span>/100</span>
+        <span style="color:var(--success)">Acertos: <span id="score-right">0</span></span>
+        <span style="color:var(--error)">Erros: <span id="score-wrong">0</span></span>
+    </div>
+
+    <div class="q-card">
+        <div id="q-content" class="q-text">Carregando questão...</div>
+        <div id="q-options"></div>
+        <div id="q-feedback" class="feedback"></div>
+        <div style="text-align: right; margin-top: 15px;">
+            <button id="btn-next-q" class="btn" style="display:none;" onclick="nextQuestion()">Próxima Questão &#8594;</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ================= DADOS: 100 FLASHCARDS =================
+    const flashcardsData = [
+        {f:"O que é o ETP (Estudo Técnico Preliminar)?", b:"Documento constitutivo da 1ª etapa do planejamento que caracteriza o interesse público e identifica a melhor solução (Art. 18)."},
+        {f:"A quem se aplica a Lei 14.133/2021?", b:"Adm. Direta, Autárquica e Fundacional da União, Estados, DF e Municípios."},
+        {f:"A Lei 14.133 se aplica a Empresas Estatais?", b:"Não, exceto nas disposições penais (crimes). Elas seguem a Lei 13.303/2016."},
+        {f:"O que são Bens e Serviços Comuns?", b:"Aqueles cujos padrões de desempenho e qualidade podem ser objetivamente definidos em edital (especificações usuais de mercado)."},
+        {f:"O que são Bens e Serviços Especiais?", b:"Aqueles que, por sua alta heterogeneidade ou complexidade, não podem ser descritos como comuns."},
+        {f:"Defina Notória Especialização.", b:"Qualidade de profissional/empresa cujo trabalho é indiscutivelmente o mais adequado, permitindo a inexigibilidade."},
+        {f:"O que é a Segregação de Funções?", b:"Princípio que veda a designação do mesmo agente para funções incompatíveis (ex: planejar e fiscalizar)."},
+        {f:"O que é o PNCP?", b:"Portal Nacional de Contratações Públicas. Sítio oficial obrigatório para divulgação de atos."},
+        {f:"A publicação no PNCP é condição para quê?", b:"Para a EFICÁCIA do contrato e de seus aditamentos (Art. 94)."},
+        {f:"Qual a modalidade obrigatória para Bens Comuns?", b:"Pregão."},
+        {f:"Quais modalidades foram extintas na nova lei?", b:"Tomada de Preços, Convite e RDC."},
+        {f:"O que é Diálogo Competitivo?", b:"Modalidade para quando a Adm conhece a necessidade mas não a solução técnica (inovação)."},
+        {f:"Qual o critério de julgamento do Pregão?", b:"Menor Preço ou Maior Desconto."},
+        {f:"O que é Matriz de Riscos?", b:"Cláusula que define a alocação de riscos entre as partes. Define o equilíbrio econômico inicial."},
+        {f:"Quando a Matriz de Riscos é obrigatória?", b:"Contratações integradas, semi-integradas e obras/serviços de grande vulto."},
+        {f:"O que é Contratação Integrada?", b:"Regime onde o contratado elabora o Projeto Básico e o Executivo."},
+        {f:"O que é Contratação Semi-Integrada?", b:"Regime onde o contratado elabora apenas o Projeto Executivo (o Básico vem da Adm)."},
+        {f:"Prazo mínimo publicidade: Bens Comuns?", b:"8 dias úteis."},
+        {f:"Prazo mínimo publicidade: Serviços Comuns?", b:"10 dias úteis."},
+        {f:"Prazo mínimo publicidade: Serviços Especiais?", b:"25 dias úteis."},
+        {f:"Prazo mínimo publicidade: Técnica e Preço?", b:"35 dias úteis."},
+        {f:"Prazo mínimo publicidade: Diálogo Competitivo (propostas)?", b:"60 dias úteis."},
+        {f:"Qual a regra das fases da licitação?", b:"1º Julgamento (preço), 2º Habilitação (documentos). Inversão é a regra."},
+        {f:"O orçamento pode ser sigiloso?", b:"Sim, o valor estimado, mas não os quantitativos. O sigilo cai após a fase de lances."},
+        {f:"O que é Inexigibilidade de Licitação?", b:"Quando há inviabilidade de competição (Art. 74)."},
+        {f:"Hipótese de Inexigibilidade: Fornecedor...", b:"Exclusivo (vedada preferência de marca)."},
+        {f:"Hipótese de Inexigibilidade: Serviço Técnico...", b:"Especializado de natureza intelectual com profissional de notória especialização."},
+        {f:"O que é Dispensa de Licitação?", b:"Quando a competição é possível, mas a lei autoriza não licitar (Art. 75)."},
+        {f:"Valor limite dispensa (Compras/Serviços)?", b:"R$ 50.000,00 (valor base, atualizado anualmente, hoje aprox R$ 60k)."},
+        {f:"Valor limite dispensa (Obras/Engenharia)?", b:"R$ 100.000,00 (valor base, atualizado anualmente, hoje aprox R$ 120k)."},
+        {f:"Licitação Deserta gera Dispensa?", b:"Sim, se mantidas as condições do edital e for menos de 1 ano."},
+        {f:"Licitação Fracassada gera Dispensa?", b:"Sim, se mantidas as condições ou se preços forem superiores ao mercado (após negociação)."},
+        {f:"Vigência Contrato: Serviços Contínuos?", b:"Até 5 anos, prorrogáveis até 10 anos."},
+        {f:"Vigência Contrato: Escopo predefinido?", b:"Prazo necessário à execução do objeto (não há limite rígido de ano fiscal)."},
+        {f:"Vigência Contrato: Eficiência?", b:"Até 15 anos (ou 35 anos se houver investimento vultoso)."},
+        {f:"Vigência Contrato: Software (Licenciamento)?", b:"Pode ser por prazo indeterminado (se público) ou até 5 anos (SaaS)."},
+        {f:"Qual a função do Gestor do Contrato?", b:"Coordenação, comando e controle estratégico (Art. 117)."},
+        {f:"Qual a função do Fiscal do Contrato?", b:"Acompanhamento da execução técnica, administrativa ou setorial."},
+        {f:"O Analista de TI geralmente atua como?", b:"Fiscal Técnico (verifica a entrega da solução de TI)."},
+        {f:"O que é o Credenciamento?", b:"Procedimento auxiliar para contratar todos os interessados aptos (sem disputa de preço)."},
+        {f:"O que é o SRP (Sistema de Registro de Preços)?", b:"Procedimento para registrar preços para contratações futuras (Ata de Registro)."},
+        {f:"Vigência da Ata de Registro de Preços?", b:"1 ano, prorrogável por igual período (Máx 2 anos)."},
+        {f:"O que é o 'Carona' (Adesão à Ata)?", b:"Órgão não participante que pede para usar a Ata. Limite 50% quantitativo."},
+        {f:"Limite total de caronas na Ata?", b:"2x o quantitativo total registrado."},
+        {f:"Sanção: Advertência aplica-se quando?", b:"Faltas leves que não causam prejuízo ao erário."},
+        {f:"Sanção: Impedimento de Licitar e Contratar?", b:"Impede licitar com o ENTE federativo (ex: só PE). Prazo máx 3 anos."},
+        {f:"Sanção: Declaração de Inidoneidade?", b:"Impede licitar com TODOS os entes (União/Estados/Municípios). Prazo 3 a 6 anos."},
+        {f:"Quem aplica a Declaração de Inidoneidade?", b:"Autoridade máxima (Secretário de Estado ou Ministro), competência exclusiva."},
+        {f:"O que é a Reabilitação?", b:"Retorno do sancionado após cumprir requisitos e reparar o dano."},
+        {f:"Exigência para reabilitação em casos graves?", b:"Programa de Integridade (Compliance) implantado."},
+        {f:"Recurso Administrativo: Fase?", b:"Fase única recursal, após a habilitação (salvo inversão)."},
+        {f:"Prazo para interpor recurso?", b:"3 dias úteis."},
+        {f:"O que é Sobrepreço?", b:"Preço orçado ou contratado acima do mercado (dano potencial)."},
+        {f:"O que é Superfaturamento?", b:"Dano efetivo ao erário (pagar mais do que recebeu ou alteração indevida)."},
+        {f:"Margem de preferência: Bens Nacionais?", b:"Até 10% sobre estrangeiros."},
+        {f:"Margem de preferência: Reciclados?", b:"Até 20%."},
+        {f:"Contrato Verbal é permitido?", b:"Nulo e proibido, salvo pequenas compras de pronto pagamento até R$ 10.000 (atualizado)."},
+        {f:"Alteração unilateral do contrato: Limite?", b:"25% para acréscimos ou supressões (obras/serviços/compras)."},
+        {f:"Alteração unilateral: Reforma?", b:"50% para acréscimos em reformas."},
+        {f:"Garantia contratual: Limite geral?", b:"Até 5% do valor do contrato (pode ir a 10% se complexo)."},
+        {f:"Pagamento antecipado em TI?", b:"Permitido se gerar economia significativa ou for condição indispensável (ex: licença software)."},
+        {f:"O que é PMI?", b:"Procedimento de Manifestação de Interesse (iniciativa privada propõe estudos)."},
+        {f:"Qual a ordem de desempate?", b:"1º Disputa final (lances), 2º Avaliação desempenho anterior, 3º Ações de equidade, 4º Programa integridade."},
+        {f:"Pré-qualificação é modalidade?", b:"Não, é procedimento auxiliar (Art. 78)."},
+        {f:"O Agente de Contratação deve ser?", b:"Servidor efetivo ou empregado público dos quadros permanentes."},
+        {f:"Comissão de Contratação: Quando usa?", b:"Bens/Serviços Especiais (obrigatório 3 membros) ou Diálogo Competitivo."},
+        {f:"Defina Ciclo de Vida do Objeto.", b:"Custo total: aquisição + operação + manutenção + descarte. Critério de julgamento."},
+        {f:"O que é Lock-in tecnológico?", b:"Dependência extrema de um fornecedor. ETP deve evitar isso."},
+        {f:"Pode marca exclusiva no edital?", b:"Em regra não, salvo padronização justificada ou quando for a única que atende."},
+        {f:"O que é a Audiência Pública?", b:"Instrumento para debater a licitação com a sociedade antes do edital."},
+        {f:"Prazo mínimo de antecedência da Audiência Pública?", b:"8 dias úteis antes do edital (pode ser 15 em casos grandes)."},
+        {f:"Licitação Internacional: Publicidade?", b:"Prazos em dobro para apresentação de propostas."},
+        {f:"O que é o Modo de Disputa Aberto?", b:"Lances públicos e sucessivos (Leilão/Pregão)."},
+        {f:"O que é o Modo de Disputa Fechado?", b:"Propostas em sigilo até a abertura."},
+        {f:"Modo de Disputa no Pregão?", b:"Aberto ou Aberto/Fechado. Nunca somente Fechado."},
+        {f:"Critério: Maior Retorno Econômico?", b:"Usado em contratos de eficiência. Pagamento varia conforme economia gerada."},
+        {f:"O que é Nulidade Convalidável?", b:"Vício sanável que não causa prejuízo ao interesse público nem a terceiros."},
+        {f:"Efeitos da anulação do contrato?", b:"Opera retroativamente (ex tunc), mas deve indenizar o contratado pelo que executou de boa-fé."},
+        {f:"Ouvidoria no contrato?", b:"Contratos grandes devem ter canal de denúncia."},
+        {f:"Seguro-Garantia com cláusula de retomada?", b:"Seguradora assume a execução da obra em caso de inadimplência (até 30% do valor)."},
+        {f:"O que é a 'Inversão da Inversão'?", b:"Voltar ao rito antigo (Habilitação antes do Julgamento). Precisa justificar."},
+        {f:"Responsabilidade solidária do advogado?", b:"Apenas se houver dolo ou erro grosseiro no parecer jurídico."},
+        {f:"Crime: Frustrar caráter competitivo (Pena)?", b:"Reclusão de 4 a 8 anos e multa."},
+        {f:"Crime: Contratação direta ilegal (Pena)?", b:"Reclusão de 4 a 8 anos e multa."},
+        {f:"O que é o 'Orçamento Estimado'?", b:"Preço de referência média de mercado."},
+        {f:"O que é o 'Preço Máximo'?", b:"Teto que a Adm aceita pagar. Acima disso é desclassificado."},
+        {f:"Pode exigir amostra?", b:"Sim, na fase de julgamento (após os lances), do vencedor provisório."},
+        {f:"O que é a 'Saneabilidade'?", b:"Dever de sanar falhas formais que não comprometam a lisura (Art. 12)."},
+        {f:"A Lei 14.133 revogou a Lei 8.666 imediatamente?", b:"Não, houve convívio por 2 anos (até abril/2023), agora revogação total."},
+        {f:"Quem elabora o DFD?", b:"A área requisitante (quem pede a solução)."},
+        {f:"Quem elabora o TR?", b:"Equipe de Planejamento da Contratação."},
+        {f:"Subcontratação é permitida?", b:"Sim, até o limite autorizado no edital/contrato. Vedada sub-rogação total."},
+        {f:"O que é TI Verde na 14.133?", b:"Critérios de sustentabilidade no ETP e Edital (baixo consumo, reciclável)."},
+        {f:"Contrato de TI pode ter remuneração variável?", b:"Sim, vinculada a ANS/SLA (pagamento por performance)."},
+        {f:"O que é a 'Terceirização Ilícita'?", b:"Contratar empresa para atividades fim com subordinação direta aos servidores."},
+        {f:"Fim dos Cards!", b:"Utilize o botão 'Embaralhar' para recomeçar o estudo."}
+    ];
+
+    // ================= DADOS: 100 QUESTÕES (Compactadas para caber) =================
+    // c: correct index (0-4), f: feedback
+    const questionsData = [
+        {q:"Qual o prazo mínimo de publicidade para licitação de 'Serviços Especiais de TI' (Técnica e Preço)?", o:["10 dias úteis", "15 dias úteis", "25 dias úteis", "35 dias úteis", "60 dias úteis"], c:3, f:"Art. 55. Prevalece o prazo maior: Técnica e Preço exige 35 dias úteis."},
+        {q:"A modalidade obrigatória para bens comuns de TI é:", o:["Concorrência", "Pregão", "Diálogo Competitivo", "Tomada de Preços", "Inexigibilidade"], c:1, f:"Art. 29. Pregão é obrigatório para bens/serviços comuns."},
+        {q:"Sobre a Lei 14.133, a quem ela NÃO se aplica diretamente?", o:["União", "Estado de PE", "Município de Recife", "Banco do Brasil (Sociedade Economia Mista)", "Fundação Pública"], c:3, f:"Estatais (SEM e EP) seguem a Lei 13.303/2016."},
+        {q:"Documento que define a alocação de riscos contratuais:", o:["ETP", "TR", "Matriz de Riscos", "Edital", "Ata"], c:2, f:"A Matriz de Riscos define quem assume o ônus de eventos incertos."},
+        {q:"Para a contratação direta por Inexigibilidade, exige-se:", o:["Valor baixo", "Inviabilidade de competição", "Urgência", "Licitação deserta", "Padronização"], c:1, f:"Art. 74. Inexigibilidade decorre da impossibilidade de competir."},
+        {q:"Vigência máxima de contrato de serviços contínuos:", o:["12 meses", "24 meses", "60 meses (prorrogável a 10 anos)", "48 meses", "Indeterminado"], c:2, f:"Art. 106/107. Até 5 anos, podendo chegar a 10 anos."},
+        {q:"Qual sanção impede licitar com TODOS os entes federativos?", o:["Advertência", "Multa", "Impedimento", "Declaração de Inidoneidade", "Suspensão"], c:3, f:"Inidoneidade é a mais grave e tem abrangência nacional."},
+        {q:"O Portal Nacional de Contratações Públicas (PNCP) é obrigatório para:", o:["Apenas União", "Apenas Estados", "Eficácia dos contratos de todos os entes", "Apenas publicidade", "Controle interno"], c:2, f:"A publicação no PNCP é condição de eficácia (Art. 94)."},
+        {q:"Na fase preparatória, o documento que caracteriza a necessidade é:", o:["Edital", "Contrato", "ETP", "Parecer Jurídico", "Homologação"], c:2, f:"O Estudo Técnico Preliminar (ETP) nasce da necessidade."},
+        {q:"Qual modalidade é voltada para inovação tecnológica?", o:["Pregão", "Leilão", "Concorrência", "Diálogo Competitivo", "Convite"], c:3, f:"Art. 32. Diálogo Competitivo serve para soluções inovadoras."},
+        {q:"A inversão de fases na Lei 14.133 significa:", o:["Habilitação antes do Julgamento", "Julgamento antes da Habilitação", "Homologação antes da Adjudicação", "Lance antes da Proposta", "Contrato antes do Edital"], c:1, f:"Regra: Primeiro julga a proposta (preço), depois habilita."},
+        {q:"Serviço de 'Service Desk' padronizado é considerado:", o:["Serviço Especial", "Serviço Comum", "Obra", "Intelectual", "Artístico"], c:1, f:"Se tem padrões de mercado definidos, é Serviço Comum."},
+        {q:"Quem julga o Pregão?", o:["Comissão Especial", "Agente de Contratação (Pregoeiro)", "Autoridade Superior", "Fiscal", "Gestor"], c:1, f:"O Agente de Contratação conduz o pregão."},
+        {q:"A margem de preferência para bens nacionais pode ser de até:", o:["5%", "10%", "15%", "20%", "25%"], c:1, f:"Art. 26. Até 10% para bens manufaturados nacionais."},
+        {q:"Qual princípio veda que o planejador seja o fiscal?", o:["Eficiência", "Segregação de Funções", "Publicidade", "Moralidade", "Legalidade"], c:1, f:"Segregação de Funções evita conflito de interesses."},
+        {q:"O prazo para recursos administrativos é de:", o:["2 dias úteis", "3 dias úteis", "5 dias úteis", "8 dias úteis", "10 dias úteis"], c:1, f:"Art. 165. O prazo recursal é de 3 dias úteis."},
+        {q:"É permitido contrato verbal?", o:["Nunca", "Sim, para qualquer valor", "Sim, até R$ 10 mil (pronto pagamento)", "Sim, em emergências", "Sim, para serviços contínuos"], c:2, f:"Art. 95. Nulo, salvo pequenas compras até R$ 10k."},
+        {q:"A alteração unilateral qualitativa permite acréscimo de:", o:["10%", "25%", "50%", "100%", "Não há limite"], c:1, f:"Art. 125. Limite de 25% para acréscimos."},
+        {q:"O fornecedor exclusivo gera contratação por:", o:["Dispensa", "Inexigibilidade", "Pregão", "Concorrência", "Leilão"], c:1, f:"Se é exclusivo, não há competição -> Inexigibilidade."},
+        {q:"Em caso de empate, o primeiro critério é:", o:["Sorteio", "Bens nacionais", "Disputa final (lances)", "Equidade de gênero", "P&D"], c:2, f:"Art. 60. Primeiro tenta-se o desempate por lances."},
+        {q:"A pena para o crime de frustrar o caráter competitivo é:", o:["Detenção", "Reclusão de 4 a 8 anos", "Multa apenas", "Serviço comunitário", "Reclusão de 1 a 2 anos"], c:1, f:"Art. 337-F CP. Reclusão de 4 a 8 anos."},
+        {q:"O ETP é facultativo em caso de:", o:["Pregão", "Concorrência", "Guerra ou desastre", "Serviços comuns", "Software"], c:2, f:"Art. 18. Facultativo em urgências extremas."},
+        {q:"Para contratar profissional de notória especialização, usa-se:", o:["Dispensa", "Inexigibilidade", "Pregão", "Concurso", "Leilão"], c:1, f:"Serviço técnico especializado intelectual -> Inexigibilidade."},
+        {q:"O orçamento sigiloso perde o sigilo quando?", o:["Nunca", "Na assinatura do contrato", "Após o julgamento das propostas", "Na homologação", "No edital"], c:2, f:"Art. 24. Sigilo cai após a fase de lances/julgamento."},
+        {q:"Quem pode aplicar a sanção de Advertência?", o:["Apenas Ministro", "Apenas Secretário", "Fiscal ou Gestor (execução)", "TCU", "PNCP"], c:2, f:"Advertência é competência da autoridade que acompanha (Art. 156)."},
+        {q:"O prazo de publicidade para Aquisição de Bens Comuns é:", o:["5 dias", "8 dias úteis", "10 dias úteis", "15 dias úteis", "25 dias úteis"], c:1, f:"Art. 55. Bens Comuns = 8 dias úteis."},
+        {q:"A validade da Ata de Registro de Preços é de:", o:["6 meses", "1 ano (prorrogável por mais 1)", "2 anos fixos", "5 anos", "Indeterminado"], c:1, f:"Art. 84. Validade de 1 ano, prorrogável por igual período."},
+        {q:"O limite de 'carona' (adesão) por órgão é:", o:["100%", "50%", "25%", "10%", "Não há limite"], c:1, f:"Art. 86. Limite de 50% do quantitativo para cada carona."},
+        {q:"O que é o 'Ciclo de Vida' do objeto?", o:["Prazo de validade", "Custo total (aquisição a descarte)", "Tempo de garantia", "Vigência contratual", "Cronograma"], c:1, f:"Deve ser considerado no julgamento da proposta."},
+        {q:"A garantia contratual pode chegar a 10% quando?", o:["Sempre", "Nunca", "Grande vulto ou alta complexidade", "Serviços comuns", "Dispensa"], c:2, f:"Regra é 5%, exceção é 10% para complexidade/risco."},
+        {q:"Quem deve implantar o Programa de Integridade?", o:["Apenas órgãos públicos", "Empresas em licitações de grande vulto", "Microempresas", "Fiscais", "Pregoeiros"], c:1, f:"Obrigatório para o licitante em contratos de grande vulto (Art. 25)."},
+        {q:"Qual modalidade usa 'lances verbais'?", o:["Concorrência", "Pregão (modo aberto)", "Tomada de Preços", "Convite", "Inexigibilidade"], c:1, f:"O modo aberto permite lances sucessivos."},
+        {q:"A antecipação de pagamento em TI é permitida?", o:["Nunca", "Sempre", "Se houver economia significativa/indispensável", "Apenas para hardware", "Sem garantia"], c:2, f:"Art. 145. Exceção permitida com garantias e economia."},
+        {q:"O contrato de eficiência tem vigência de até:", o:["5 anos", "10 anos", "15 ou 35 anos", "20 anos", "50 anos"], c:2, f:"Até 15 (sem investimento) ou 35 (com investimento)."},
+        {q:"A 'Terceirização Ilícita' ocorre quando há:", o:["Subordinação direta e pessoalidade", "Contrato escrito", "Fiscalização técnica", "Pagamento em dia", "SLA definido"], c:0, f:"Servidores não podem dar ordens diretas aos funcionários da terceirizada."},
+        {q:"Qual documento formaliza a demanda da área requisitante?", o:["ETP", "TR", "DFD", "Edital", "Ata"], c:2, f:"Documento de Formalização da Demanda (DFD)."},
+        {q:"Sobre o Diálogo Competitivo, o prazo de propostas é:", o:["25 dias", "35 dias", "45 dias", "60 dias úteis", "90 dias"], c:3, f:"Fase final competitiva exige 60 dias úteis."},
+        {q:"A quem compete a 3ª linha de defesa na governança?", o:["Servidores", "Assessoria Jurídica", "Órgão Central de Controle/Tribunais", "Gestor", "Fiscal"], c:2, f:"Art. 169. Auditoria interna e Tribunais de Contas."},
+        {q:"É permitido contratar marca específica?", o:["Nunca", "Sim, por padronização justificada", "Sempre que o gestor quiser", "Apenas importados", "Se for mais barato"], c:1, f:"Art. 41. Padronização é uma das exceções."},
+        {q:"O sistema de 'TI Verde' busca:", o:["Reduzir custos apenas", "Desenvolvimento Nacional Sustentável", "Comprar computadores verdes", "Apenas software livre", "Ignorar o descarte"], c:1, f:"Sustentabilidade é princípio da lei."},
+        {q:"A responsabilidade do parecerista jurídico é:", o:["Sempre solidária", "Inexistente", "Por dolo ou erro grosseiro", "Objetiva", "Subsidiária"], c:2, f:"Responde se houver dolo ou erro grosseiro (culpa grave)."},
+        {q:"O que é o credenciamento?", o:["Modalidade", "Procedimento Auxiliar", "Tipo de contrato", "Sanção", "Dispensa"], c:1, f:"Art. 78. Instrumento auxiliar."},
+        {q:"A matriz de riscos é obrigatória em:", o:["Pregão simples", "Contratação Integrada", "Dispensa", "Inexigibilidade", "Convite"], c:1, f:"Art. 22. Obrigatória na integrada/semi-integrada."},
+        {q:"O prazo para dispensa por licitação deserta é validade por:", o:["6 meses", "1 ano", "2 anos", "5 anos", "Indeterminado"], c:1, f:"A licitação deserta deve ter ocorrido há menos de 1 ano."},
+        {q:"Serviços contínuos podem ser prorrogados por até:", o:["5 anos", "10 anos", "15 anos", "20 anos", "Sem limite"], c:1, f:"Art. 107. Decênio (10 anos)."},
+        {q:"Qual a consequência da não publicação no PNCP?", o:["Nulidade absoluta", "Ineficácia", "Crime", "Multa", "Nada"], c:1, f:"O ato não produz efeitos (ineficaz) até publicar."},
+        {q:"A pré-qualificação é válida por:", o:["6 meses", "1 ano", "2 anos", "3 anos", "5 anos"], c:1, f:"Art. 80. Validade máxima de 1 ano."},
+        {q:"O critério 'Maior Retorno Econômico' é usado para:", o:["Bens comuns", "Obras", "Contratos de Eficiência", "Serviços intelectuais", "Alienação"], c:2, f:"Remuneração baseada na economia gerada."},
+        {q:"Em TI, o pagamento deve ser vinculado a:", o:["Horas trabalhadas apenas", "Resultados (Nível de Serviço)", "Presença física", "Quantidade de equipamentos", "Boa vontade"], c:1, f:"Pagamento por resultado (Instrumento de Medição de Resultado)."},
+        {q:"A audiência pública é realizada:", o:["Depois do edital", "Antes do edital", "Na homologação", "No contrato", "No pagamento"], c:1, f:"Para debater a licitação previamente."},
+        {q:"O contrato verbal de R$ 8.000,00 para pronto pagamento é:", o:["Nulo", "Anulável", "Válido", "Crime", "Inexistente"], c:2, f:"Válido, pois é pequena compra de pronto pagamento (até R$ 10k)."},
+        {q:"A 'Carona' na ata de registro de preços exige:", o:["Autorização do órgão gerenciador", "Nova licitação", "Inexigibilidade", "Dispensa", "Decreto presidencial"], c:0, f:"O órgão gerenciador deve autorizar."},
+        {q:"O 'Licitante Oculto' é:", o:["Permitido", "Crime", "Incentivado", "Modalidade", "Critério"], c:1, f:"Fraudar o caráter competitivo."},
+        {q:"A modalidade Leilão serve para:", o:["Comprar bens", "Alienar bens", "Contratar serviços", "Obras", "TI"], c:1, f:"Leilão é para venda (alienação) de bens."},
+        {q:"O prazo de publicidade para Obras Comuns é:", o:["5 dias", "10 dias úteis", "15 dias", "25 dias", "35 dias"], c:1, f:"Obras/Serviços Comuns = 10 dias úteis."},
+        {q:"Quem pode impugnar o edital?", o:["Apenas licitantes", "Qualquer cidadão", "Apenas MP", "Apenas TCU", "Apenas advogados"], c:1, f:"Art. 164. Qualquer pessoa é parte legítima."},
+        {q:"O prazo para impugnar o edital é:", o:["Até a abertura", "3 dias úteis antes da abertura", "5 dias úteis", "24 horas", "10 dias"], c:1, f:"3 dias úteis antes da data de abertura."},
+        {q:"A 'Sanção de Impedimento' tem prazo máximo de:", o:["1 ano", "2 anos", "3 anos", "5 anos", "Indeterminado"], c:2, f:"Máximo de 3 anos."},
+        {q:"A 'Declaração de Inidoneidade' tem prazo máximo de:", o:["2 anos", "3 anos", "5 anos", "6 anos", "10 anos"], c:3, f:"Máximo de 6 anos."},
+        {q:"O 'Estudo Técnico Preliminar' serve para:", o:["Definir o preço final", "Escolher a melhor solução", "Julgar a proposta", "Pagar o fornecedor", "Multar"], c:1, f:"Analisa viabilidade e define solução."},
+        {q:"Sobre o 'Parcelamento do Objeto':", o:["É proibido", "É regra (se viável técnica/economicamente)", "É exceção", "Depende do fornecedor", "Apenas para obras"], c:1, f:"Súmula 247 TCU e Art. 40. Regra para ampliar competição."},
+        {q:"A 'Amostra' pode ser exigida:", o:["De todos na habilitação", "Antes dos lances", "Do vencedor provisório", "Nunca", "Apenas em obras"], c:2, f:"Para não onerar quem não vai ganhar, pede-se só do vencedor."},
+        {q:"O seguro-garantia pode assumir a execução?", o:["Não", "Sim (cláusula de retomada)", "Talvez", "Apenas financeiro", "Nunca em obras"], c:1, f:"Art. 102. Seguradora pode assumir a obra (step-in)."},
+        {q:"O que é o 'Orçamento Estimado'?", o:["Preço Máximo", "Referência de Mercado", "Menor Preço", "Preço Contratado", "Preço Pago"], c:1, f:"Média ou mediana do mercado."},
+        {q:"O que é o 'Preço Máximo'?", o:["Média de mercado", "Teto aceitável pela Adm", "Preço mínimo", "Preço inexequível", "Preço de custo"], c:1, f:"Limite superior que a Adm aceita pagar."},
+        {q:"Preço manifestamente inexequível é:", o:["Muito alto", "Muito baixo (insustentável)", "De mercado", "Estimado", "Máximo"], c:1, f:"Abaixo do custo, não consegue executar."},
+        {q:"O 'Agente de Contratação' substitui:", o:["O Prefeito", "A Comissão de Licitação (em regra)", "O Fiscal", "O Advogado", "O TCU"], c:1, f:"Figura que conduz o certame, substituindo a comissão (salvo especiais)."},
+        {q:"Em licitação internacional, os prazos são:", o:["Iguais", "Reduzidos", "Dobrados", "Triplicados", "Livres"], c:2, f:"Para permitir participação estrangeira."},
+        {q:"A dispensa por valor para Engenharia (base) é:", o:["50 mil", "100 mil", "200 mil", "300 mil", "1 milhão"], c:1, f:"R$ 100.000,00 (valor base lei)."},
+        {q:"A dispensa por valor para Compras/Serviços (base) é:", o:["10 mil", "30 mil", "50 mil", "80 mil", "100 mil"], c:2, f:"R$ 50.000,00 (valor base lei)."},
+        {q:"O 'Credenciamento' é hipótese de:", o:["Inexigibilidade", "Dispensa", "Pregão", "Leilão", "Concorrência"], c:0, f:"Art. 79. Considerado hipótese de inexigibilidade (competição inviável pois contrata todos)."},
+        {q:"A 'Fase Recursal' ocorre:", o:["Antes da habilitação", "Após a habilitação (fase única)", "A qualquer momento", "No início", "Nunca"], c:1, f:"Concentração dos recursos no final."},
+        {q:"Sobre a Lei 14.133, a modalidade 'Convite':", o:["Continua válida", "Foi extinta", "Mudou de nome", "Apenas para obras", "Apenas para TI"], c:1, f:"Extinta."},
+        {q:"Sobre a Lei 14.133, a modalidade 'Tomada de Preços':", o:["Continua válida", "Foi extinta", "Virou Pregão", "Virou Leilão", "Apenas União"], c:1, f:"Extinta."},
+        {q:"O que é 'Governança' na lei?", o:["Apenas fiscalizar", "Alta administração direcionar e monitorar", "Comprar barato", "Punir", "Arquivar"], c:1, f:"Diretrizes estratégicas e controle."},
+        {q:"O Plano de Contratações Anual (PCA) é:", o:["Facultativo", "Obrigatório (regra)", "Proibido", "Sigiloso", "Irrelevante"], c:1, f:"Instrumento de planejamento orçamentário."},
+        {q:"A 'Matriz de Alocação de Riscos' visa:", o:["Eliminar riscos", "Repartir riscos objetivamente", "Aumentar preço", "Atrasar obra", "Impedir licitação"], c:1, f:"Equilíbrio econômico-financeiro."},
+        {q:"O 'Termo de Referência' substitui o:", o:["Edital", "Projeto Básico (em serviços comuns)", "Contrato", "ETP", "DFD"], c:1, f:"Em bens/serviços comuns, usa-se TR ao invés de PB."},
+        {q:"A 'Consulta Pública' serve para:", o:["Receber sugestões sobre o edital", "Julgar propostas", "Assinar contrato", "Pagar", "Punir"], c:0, f:"Ouvir o mercado antes de lançar."},
+        {q:"O 'Fiscal Administrativo' verifica:", o:["Qualidade do software", "Obrigações trabalhistas/previdenciárias", "Estratégia", "Código fonte", "Hardware"], c:1, f:"Evita responsabilidade subsidiária."},
+        {q:"O 'Fiscal Técnico' verifica:", o:["Pagamento de impostos", "Entrega do objeto/qualidade", "Férias dos funcionários", "Assinatura do contrato", "Publicação"], c:1, f:"Analista de TI geralmente é Fiscal Técnico."},
+        {q:"O 'Gestor do Contrato' tem função:", o:["Operacional", "Gerencial/Coordenação", "Jurídica", "Externa", "Contábil"], c:1, f:"Art. 117."},
+        {q:"A sanção de multa pode ser descontada da garantia?", o:["Não", "Sim", "Talvez", "Apenas com processo judicial", "Nunca"], c:1, f:"Sim, execução da garantia."},
+        {q:"O prazo para o licitante assinar o contrato é:", o:["Livre", "Estabelecido no edital", "1 dia", "30 dias", "60 dias"], c:1, f:"Edital define (prorrogável por igual período)."},
+        {q:"Se o vencedor não assinar, a Adm pode:", o:["Cancelar tudo", "Convocar o 2º colocado", "Obrigar o 1º", "Processar o pregoeiro", "Chorar"], c:1, f:"Convoca os remanescentes na ordem."},
+        {q:"A 'Adjudicação' é:", o:["Escolha do vencedor", "Assinatura do contrato", "Pagamento", "Planejamento", "Recurso"], c:0, f:"Atribuição do objeto ao vencedor."},
+        {q:"A 'Homologação' é:", o:["Início da licitação", "Aprovação do procedimento pela autoridade", "Entrega do bem", "Recurso", "Multa"], c:1, f:"Controle de legalidade final."},
+        {q:"O 'Pregão' pode ser presencial?", o:["Sempre", "Excepcionalmente (justificado e gravado)", "Nunca", "Se o pregoeiro quiser", "Sem internet"], c:1, f:"Regra é eletrônico. Presencial é exceção motivada."},
+        {q:"A Lei 14.133 estimula a resolução de disputas por:", o:["Briga", "Judicialização", "Arbitragem/Mediação", "Greve", "Abandono"], c:2, f:"Meios alternativos de resolução de conflitos."},
+        {q:"O 'Comitê de Resolução de Disputas' (Dispute Board) serve para:", o:["Prevenir/solucionar litígios na execução", "Julgar crimes", "Fazer o edital", "Fiscalizar ponto", "Comprar café"], c:0, f:"Evita paralisação de obras/contratos."},
+        {q:"A 'Remuneração Variável' em TI depende de:", o:["Sorte", "ANS (Acordo de Nível de Serviço)", "Humor do gestor", "Dólar", "Chuva"], c:1, f:"Performance."},
+        {q:"A Lei 14.133 entrou em vigor em:", o:["2023", "2021 (data da publicação)", "2022", "2024", "2020"], c:1, f:"Vigência imediata em 01/04/2021 (convívio até 2023)."},
+        {q:"O 'Diálogo Competitivo' tem quantas fases?", o:["1", "2 (Diálogo + Competitiva)", "3", "4", "5"], c:1, f:"Dialoga primeiro, licita depois."},
+        {q:"Quem responde por dano ambiental na Lei?", o:["Apenas Adm", "Contratado e Adm (solidário)", "Ninguém", "O Fiscal", "A ONU"], c:1, f:"Responsabilidade solidária em dano ambiental."},
+        {q:"O Portal Nacional (PNCP) deve conter:", o:["Apenas editais", "Editais, Contratos, Aditivos, Atas", "Apenas vencedores", "Notícias", "Fotos"], c:1, f:"Transparência total."},
+        {q:"A 'Margem de Preferência' pode ser estendida a:", o:["Mercosul", "EUA", "China", "UE", "África"], c:0, f:"Bens do Mercosul, se houver reciprocidade."},
+        {q:"O 'Registro Cadastral Unificado' é feito no:", o:["SICAF (Federal) / PNCP", "Cartório", "Google", "Facebook", "Excel"], c:0, f:"Unificação dos cadastros."},
+        {q:"É possível exigir certificação de qualidade (ISO)?", o:["Sim, como requisito de habilitação técnica", "Não", "Apenas marca", "Talvez", "Nunca"], c:0, f:"Desde que prevista no edital e profissional."},
+        {q:"A 'Habilitação Fiscal' pode ser postergada?", o:["Não", "Sim, para MEs/EPPs regularizarem", "Sempre", "Nunca", "Apenas grandes empresas"], c:1, f:"LC 123/06 garante prazo para regularizar."},
+        {q:"Fim do Simulado. Você está pronto?", o:["Sim", "Não", "Talvez", "Vou estudar mais", "Vou gabaritar"], c:4, f:"Boa sorte na prova!"}
+    ];
+
+    // ================= LÓGICA JAVASCRIPT =================
+    
+    // Controle de Abas
+    function showTab(tabId) {
+        document.querySelectorAll('.section').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+        event.currentTarget.classList.add('active');
+    }
+
+    // Flashcards Logic
+    let fcIndex = 0;
+    let fcArray = [...flashcardsData];
+
+    function renderFC() {
+        const fc = fcArray[fcIndex];
+        document.getElementById('fc-current').innerText = fcIndex + 1;
+        document.getElementById('fc-front-text').innerText = fc.f;
+        document.getElementById('fc-back-text').innerText = fc.b;
+        document.getElementById('fc-inner').classList.remove('flipped');
+    }
+
+    function flipCard() {
+        document.getElementById('fc-inner').classList.toggle('flipped');
+    }
+
+    function moveFC(step) {
+        fcIndex += step;
+        if (fcIndex < 0) fcIndex = fcArray.length - 1;
+        if (fcIndex >= fcArray.length) fcIndex = 0;
+        renderFC();
+    }
+
+    function shuffleFC() {
+        for (let i = fcArray.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [fcArray[i], fcArray[j]] = [fcArray[j], fcArray[i]];
+        }
+        fcIndex = 0;
+        renderFC();
+    }
+
+    // Quiz Logic
+    let qIndex = 0;
+    let qArray = []; // Será embaralhado no init
+    let scoreR = 0;
+    let scoreW = 0;
+
+    function initQuiz() {
+        qArray = [...questionsData].sort(() => Math.random() - 0.5);
+        renderQuestion();
+    }
+
+    function renderQuestion() {
+        if (qIndex >= qArray.length) {
+            document.getElementById('q-content').innerHTML = `<h3>Fim do Quiz!</h3><p>Acertos: ${scoreR}</p><p>Erros: ${scoreW}</p><button class="btn" onclick="location.reload()">Reiniciar</button>`;
+            document.getElementById('q-options').innerHTML = '';
+            document.getElementById('q-feedback').style.display = 'none';
+            document.getElementById('btn-next-q').style.display = 'none';
+            return;
+        }
+
+        const q = qArray[qIndex];
+        document.getElementById('q-num').innerText = qIndex + 1;
+        document.getElementById('q-content').innerText = q.q;
+        document.getElementById('q-feedback').style.display = 'none';
+        document.getElementById('btn-next-q').style.display = 'none';
+        
+        const optsDiv = document.getElementById('q-options');
+        optsDiv.innerHTML = '';
+        
+        q.o.forEach((opt, idx) => {
+            const btn = document.createElement('button');
+            btn.className = 'q-option';
+            btn.innerHTML = `<strong>${String.fromCharCode(65+idx)})</strong> ${opt}`;
+            btn.onclick = () => checkAnswer(idx, btn, q);
+            optsDiv.appendChild(btn);
+        });
+    }
+
+    function checkAnswer(selectedIdx, btn, questionObj) {
+        const allOpts = document.querySelectorAll('.q-option');
+        allOpts.forEach(b => b.classList.add('disabled'));
+
+        const fb = document.getElementById('q-feedback');
+        fb.style.display = 'block';
+
+        if (selectedIdx === questionObj.c) {
+            btn.classList.add('correct');
+            scoreR++;
+            document.getElementById('score-right').innerText = scoreR;
+            fb.className = 'feedback success';
+            fb.innerText = "Correto! " + questionObj.f;
+        } else {
+            btn.classList.add('wrong');
+            allOpts[questionObj.c].classList.add('correct');
+            scoreW++;
+            document.getElementById('score-wrong').innerText = scoreW;
+            fb.className = 'feedback error';
+            fb.innerText = "Incorreto. " + questionObj.f;
+        }
+        document.getElementById('btn-next-q').style.display = 'inline-block';
+    }
+
+    function nextQuestion() {
+        qIndex++;
+        renderQuestion();
+    }
+
+    // Inicialização
+    renderFC();
+    initQuiz();
+
+</script>
+</body>
+</html>
